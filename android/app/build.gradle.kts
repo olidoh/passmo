@@ -1,0 +1,60 @@
+plugins {
+    id("com.android.application")
+}
+
+val keystoreFile = System.getenv("PASSMO_KEYSTORE_FILE")
+
+android {
+    // namespace bleibt das alte Java-Paket, applicationId die veroeffentlichte App-ID.
+    namespace = "modapp.de.pass"
+    compileSdk = 36
+
+    defaultConfig {
+        applicationId = "de.modapp.pass"
+        minSdk = 23
+        targetSdk = 36
+        versionCode = 16
+        versionName = "5.0.0"
+    }
+
+    signingConfigs {
+        if (keystoreFile != null) {
+            create("release") {
+                storeFile = file(keystoreFile)
+                storePassword = System.getenv("PASSMO_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("PASSMO_KEY_ALIAS")
+                keyPassword = System.getenv("PASSMO_KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            // Testversion laeuft neben der installierten App und ersetzt sie nicht.
+            applicationIdSuffix = ".test"
+            resValue("string", "app_name", "PassMo Test")
+        }
+        release {
+            isMinifyEnabled = false
+            if (keystoreFile != null) {
+                signingConfig = signingConfigs.getByName("release")
+            }
+        }
+    }
+
+    sourceSets {
+        getByName("main") {
+            java.srcDir("../../core/src/main/java")
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation("androidx.appcompat:appcompat:1.7.1")
+    implementation("androidx.core:core:1.16.0")
+}

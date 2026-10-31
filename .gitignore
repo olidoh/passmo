@@ -1,0 +1,15 @@
+build/
+.gradle/
+local.properties
+.idea/
+
+# Originaldateien bleiben lokal
+originals/
+*.apk
+*.exe
+*.jar
+
+# Signaturschluessel und Zugangsdaten gehoeren nie ins Repository
+*.keystore
+*.jks
+keystore.properties

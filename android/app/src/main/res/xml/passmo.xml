@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Keyboard xmlns:android="http://schemas.android.com/apk/res/android"
+    android:horizontalGap="0.5%p"
+    android:keyHeight="@dimen/key_height"
+    android:keyWidth="24.5%p"
+    android:verticalGap="0.5%p">
+    <Row android:rowEdgeFlags="bottom">
+        <Key android:codes="9000" android:keyEdgeFlags="left" android:keyIcon="@mipmap/ic_launcher" />
+        <Key android:codes="9001" android:keyLabel="ABC" />
+        <Key android:codes="9004" android:keyIcon="@drawable/sym_keyboard_change" />
+        <Key android:codes="-5" android:isRepeatable="true" android:keyEdgeFlags="right" android:keyIcon="@drawable/sym_keyboard_delete" />
+    </Row>
+</Keyboard>

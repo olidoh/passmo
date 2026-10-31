@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:title="@string/lengthOfClearFields">
+        <menu>
+            <group android:checkableBehavior="single">
+                <item android:id="@+id/clear_on" android:title="@string/clearFieldsOn" />
+                <item android:id="@+id/clear_off" android:title="@string/clearFieldsOff" />
+            </group>
+        </menu>
+    </item>
+    <item android:title="@string/lengthOfSavingInClipboard">
+        <menu>
+            <group android:checkableBehavior="single">
+                <item android:id="@+id/sec10" android:title="@string/sec10" />
+                <item android:id="@+id/sec15" android:title="@string/sec15" />
+                <item android:id="@+id/sec20" android:title="@string/sec20" />
+                <item android:id="@+id/sec30" android:title="@string/sec30" />
+            </group>
+        </menu>
+    </item>
+    <item android:title="@string/algo">
+        <menu>
+            <group android:checkableBehavior="single">
+                <item android:id="@+id/version_old" android:title="@string/oldVersion" />
+                <item android:id="@+id/version_new" android:title="@string/newVersion" />
+            </group>
+        </menu>
+    </item>
+    <item android:id="@+id/show_hide_all" android:title="@string/showHideAll" />
+    <item android:id="@+id/exit" android:title="@string/exit" />
+</menu>
