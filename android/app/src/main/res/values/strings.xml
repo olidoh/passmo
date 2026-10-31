@@ -2,29 +2,28 @@
 <resources>
     <string name="app_name">Passwort Modifizierer</string>
     <string name="btnBlock">3er-Blocks</string>
-    <string name="btnKopieren">Copy</string>
-    <string name="btnLoeschen">Clear</string>
+    <string name="btnKopieren">Kopieren</string>
+    <string name="btnLoeschen">Löschen</string>
     <string name="btnModifzieren">Start</string>
     <string name="clearFieldsOff">aus</string>
     <string name="clearFieldsOn">ein</string>
-    <string name="exit">Exit</string>
+    <string name="exit">Beenden</string>
     <string name="fehlerKeinModifiziererSonderzeichen">Fehler: Kein Modifizierer oder Sonderzeichen!</string>
     <string name="keyboard">PassMo Keyboard</string>
     <string name="lengthOfClearFields">Feldinhalte löschen</string>
     <string name="lengthOfSavingInClipboard">Zeit im Clipboard</string>
-    <string name="notClearNutzen">Bitte denken Sie an das Leeren der Felder mit clear!</string>
+    <string name="notClearNutzen">Bitte denken Sie an das Leeren der Felder!</string>
     <string name="notHinweis">PassMo Hinweis</string>
     <string name="passmokeyboard">deutsches Layout</string>
     <string name="sec10">10 Sekunden</string>
     <string name="sec15">15 Sekunden</string>
     <string name="sec20">20 Sekunden</string>
     <string name="sec30">30 Sekunden</string>
-    <string name="showHideAll">Show / Hide All</string>
+    <string name="showHideAll">Alle anzeigen / verbergen</string>
     <string name="txtAnzahlZeichen">Anzahl Zeichen:</string>
-    <string name="hide">hide</string>
     <string name="txtModifizierer">Modifizierer (keine Sonderzeichen)</string>
     <string name="txtModifiziertesPasswort">Modifiziertes Passwort</string>
     <string name="txtOPasswort">Original Passwort</string>
     <string name="block_too_short">Kein mindestens 3-stelliges modifiziertes Passwort zur Blockdarstellung</string>
-    <string name="copied_for">Copied for %1$d seconds</string>
+    <string name="copied_for">Für %1$d Sekunden kopiert</string>
 </resources>
