@@ -23,6 +23,8 @@ GitHub Actions baut bei jedem Push die Windows-ZIP und die APKs (Reiter "Actions
 Ohne Keystore-Secrets ist die Release-APK unsigniert und nicht installierbar. Die Debug-APK heisst
 "PassMo Test", hat die App-ID `de.modapp.pass.test` und laeuft neben der installierten App.
 
-Fuer eine Release-APK, die Version 4.1.1 direkt ersetzt, werden diese Repository-Secrets gebraucht:
+Die Release-APK wird mit dem Schluessel `passmo_key-0` signiert und ersetzt Version 4.1.1 nicht direkt:
+Die alte App muss vorher deinstalliert werden. Alle kuenftigen Versionen brauchen denselben Schluessel.
+Dafuer werden diese Repository-Secrets gebraucht:
 `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
 Der Keystore selbst gehoert nie ins Repository.
