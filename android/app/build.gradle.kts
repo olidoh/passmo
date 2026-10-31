@@ -55,6 +55,8 @@ android {
 }
 
 dependencies {
+    // Haelt die von AndroidX mitgebrachten Kotlin-Bibliotheken auf einer Version.
+    implementation(platform("org.jetbrains.kotlin:kotlin-bom:1.8.22"))
     implementation("androidx.appcompat:appcompat:1.7.1")
     implementation("androidx.core:core:1.16.0")
 }
