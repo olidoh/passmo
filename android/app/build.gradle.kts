@@ -5,12 +5,12 @@ plugins {
 val keystoreFile = System.getenv("PASSMO_KEYSTORE_FILE")
 
 android {
-    // namespace bleibt das alte Java-Paket, applicationId die veroeffentlichte App-ID.
+    // namespace bleibt das alte Java-Paket. de.modapp.pass ist in Google Play belegt, daher die neue App-ID.
     namespace = "modapp.de.pass"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "de.modapp.pass"
+        applicationId = "de.modapp.passmo"
         minSdk = 23
         targetSdk = 36
         versionCode = 16
