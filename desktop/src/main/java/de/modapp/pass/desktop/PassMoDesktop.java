@@ -1,7 +1,6 @@
 package de.modapp.pass.desktop;
 
 import de.modapp.pass.core.PasswordModifier;
-import de.modapp.pass.core.PasswordModifier.Algorithm;
 import java.awt.Desktop;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
@@ -42,7 +41,6 @@ public final class PassMoDesktop extends JFrame {
 
     private static final String VERSION = "3.0.0";
     private static final String KEY_TIME_TO_RESET = "timeToReset";
-    private static final String KEY_VERSION_ALG = "versionAlg";
     private static final char ECHO = '•';
     private static final String DONATE_URL = "https://www.paypal.com/cgi-bin/webscr?cmd=_donations"
             + "&business=mail%40oliver%2ddohrenbusch%2ede&lc=US&item_name=Marc%2dOliver%20Dohrenbusch"
@@ -55,7 +53,6 @@ public final class PassMoDesktop extends JFrame {
     private final JCheckBox showModifier = new JCheckBox("anzeigen");
     private final JCheckBox showResult = new JCheckBox("anzeigen");
     private final JLabel signCount = new JLabel(" ");
-    private final JLabel algorithmLabel = new JLabel();
     private final Properties settings = new Properties();
     private final Path settingsFile = settingsDirectory().resolve("prop.properties");
     private Timer clipboardTimer;
@@ -66,7 +63,6 @@ public final class PassMoDesktop extends JFrame {
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setJMenuBar(buildMenu());
         setContentPane(buildContent());
-        updateAlgorithmLabel();
         loadIcon();
         pack();
         setMinimumSize(getSize());
@@ -92,7 +88,6 @@ public final class PassMoDesktop extends JFrame {
         buttons.add(button("3er-Blocks", e -> toggleBlocks()));
         buttons.add(button("Alle anzeigen/verbergen", e -> toggleAll()));
         panel.add(buttons, constraints(0, 7, 2));
-        panel.add(algorithmLabel, constraints(0, 8, 2));
         return panel;
     }
 
@@ -137,22 +132,6 @@ public final class PassMoDesktop extends JFrame {
         }
         bar.add(time);
 
-        JMenu version = new JMenu("Version");
-        ButtonGroup versionGroup = new ButtonGroup();
-        for (int alg = 1; alg <= 2; alg++) {
-            String value = Integer.toString(alg);
-            boolean isSelected = value.equals(settings.getProperty(KEY_VERSION_ALG, "1"));
-            JRadioButtonMenuItem item = new JRadioButtonMenuItem("Version " + alg + ".0", isSelected);
-            item.addActionListener(e -> {
-                saveSetting(KEY_VERSION_ALG, value);
-                result.setText("");
-                updateAlgorithmLabel();
-            });
-            versionGroup.add(item);
-            version.add(item);
-        }
-        bar.add(version);
-
         JMenu help = new JMenu("Hilfe");
         JMenuItem info = new JMenuItem("Info");
         info.addActionListener(e -> JOptionPane.showMessageDialog(this,
@@ -166,18 +145,10 @@ public final class PassMoDesktop extends JFrame {
         return bar;
     }
 
-    private Algorithm algorithm() {
-        return "2".equals(settings.getProperty(KEY_VERSION_ALG, "1")) ? Algorithm.V2 : Algorithm.V1;
-    }
-
-    private void updateAlgorithmLabel() {
-        algorithmLabel.setText("Rechenweg: Version " + (algorithm() == Algorithm.V2 ? "2.0" : "1.0"));
-    }
-
     private void modify() {
         String plain = new String(password.getPassword());
         String modified = plain.isEmpty() ? null
-                : PasswordModifier.modify(plain, new String(modifier.getPassword()), algorithm());
+                : PasswordModifier.modify(plain, new String(modifier.getPassword()));
         if (modified == null) {
             JOptionPane.showMessageDialog(this, "Fehler: Kein Passwort, kein Modifizierer oder Sonderzeichen!");
             return;

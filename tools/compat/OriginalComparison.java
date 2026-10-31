@@ -1,5 +1,4 @@
 import de.modapp.pass.core.PasswordModifier;
-import de.modapp.pass.core.PasswordModifier.Algorithm;
 import java.io.PrintWriter;
 import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
@@ -67,12 +66,9 @@ public class OriginalComparison {
         Random r = new Random(20261031L);
         long mismatches = 0, errors = 0, nullLiterals = 0;
         try (PrintWriter vectors = new PrintWriter(Files.newBufferedWriter(Paths.get(args[1]), StandardCharsets.UTF_8))) {
-            vectors.println("# algorithmus;passwort(base64);modifizierer(base64);ergebnis(base64 oder ERROR)");
+            vectors.println("# passwort(base64);modifizierer(base64);ergebnis(base64 oder ERROR)");
             vectors.println("# Mit tools/compat aus dem Original-JAR 2.3.2 erzeugt. Zufallsdaten, keine echten Passwoerter.");
             for (long i = 0; i < count; i++) {
-                int version = r.nextBoolean() ? 1 : 2;
-                Gui.version = version;
-                Algorithm alg = version == 2 ? Algorithm.V2 : Algorithm.V1;
                 String pw = randomString(r, ASCII, 24, 0);
                 String mod;
                 switch (r.nextInt(5)) {
@@ -82,7 +78,7 @@ public class OriginalComparison {
                     default: mod = randomString(r, MOD_CHARS, 16, 1); break;
                 }
                 String expected = original(change, pw, mod);
-                String actual = PasswordModifier.modify(pw, mod, alg);
+                String actual = PasswordModifier.modify(pw, mod);
                 boolean invalidOnlyOnDesktop = expected == null && actual != null
                         && mod.chars().anyMatch(c -> c > 126);
                 if (expected == null) {
@@ -92,11 +88,11 @@ public class OriginalComparison {
                 }
                 if (!invalidOnlyOnDesktop && !java.util.Objects.equals(expected, actual)) {
                     if (mismatches++ < 20) {
-                        System.out.printf("ABWEICHUNG v%d mod=[%s] pw=[%s] original=[%s] neu=[%s]%n", version, mod, pw, expected, actual);
+                        System.out.printf("ABWEICHUNG mod=[%s] pw=[%s] original=[%s] neu=[%s]%n", mod, pw, expected, actual);
                     }
                 }
                 if (i < 5000 && !invalidOnlyOnDesktop) {
-                    vectors.println((alg == Algorithm.V1 ? "V1" : "V2") + ";" + b64(pw) + ";" + b64(mod) + ";" + (expected == null ? "ERROR" : b64(expected)));
+                    vectors.println(b64(pw) + ";" + b64(mod) + ";" + (expected == null ? "ERROR" : b64(expected)));
                 }
             }
         }

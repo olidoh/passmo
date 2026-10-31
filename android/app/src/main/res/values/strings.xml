@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Passwort Modifizierer</string>
-    <string name="algo">Algorithmus</string>
     <string name="btnBlock">3er-Blocks</string>
     <string name="btnKopieren">Copy</string>
     <string name="btnLoeschen">Clear</string>
@@ -13,10 +12,8 @@
     <string name="keyboard">PassMo Keyboard</string>
     <string name="lengthOfClearFields">Feldinhalte löschen</string>
     <string name="lengthOfSavingInClipboard">Zeit im Clipboard</string>
-    <string name="newVersion">Version 2.0</string>
     <string name="notClearNutzen">Bitte denken Sie an das Leeren der Felder mit clear!</string>
     <string name="notHinweis">PassMo Hinweis</string>
-    <string name="oldVersion">Version 1.0</string>
     <string name="passmokeyboard">deutsches Layout</string>
     <string name="sec10">10 Sekunden</string>
     <string name="sec15">15 Sekunden</string>

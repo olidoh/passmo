@@ -18,14 +18,6 @@
             </group>
         </menu>
     </item>
-    <item android:title="@string/algo">
-        <menu>
-            <group android:checkableBehavior="single">
-                <item android:id="@+id/version_old" android:title="@string/oldVersion" />
-                <item android:id="@+id/version_new" android:title="@string/newVersion" />
-            </group>
-        </menu>
-    </item>
     <item android:id="@+id/show_hide_all" android:title="@string/showHideAll" />
     <item android:id="@+id/exit" android:title="@string/exit" />
 </menu>

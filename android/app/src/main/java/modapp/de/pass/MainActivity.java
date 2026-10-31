@@ -29,15 +29,13 @@ import androidx.appcompat.widget.Toolbar;
 import androidx.core.app.NotificationCompat;
 import androidx.core.content.ContextCompat;
 import de.modapp.pass.core.PasswordModifier;
-import de.modapp.pass.core.PasswordModifier.Algorithm;
 
 /**
  * Hauptansicht. Klassen- und Paketname bleiben wie in Version 4.1.1, weil Android daraus
- * den Namen der Einstellungsdatei bildet. So bleibt die Wahl Version 1.0/2.0 beim Update erhalten.
+ * den Namen der Einstellungsdatei bildet. So bleiben die Einstellungen beim Update erhalten.
  */
 public class MainActivity extends AppCompatActivity {
 
-    private static final String PREF_VERSION = "oldNewVersion";
     private static final String PREF_CLEAR_FIELDS = "BOOL_SP_FELDER_LEERE_JA_NEIN";
     private static final String PREF_TIME_TO_RESET = "timeToReset";
     private static final String[] OBSOLETE_PLAINTEXT_PREFS = {
@@ -122,13 +120,9 @@ public class MainActivity extends AppCompatActivity {
         return prefs.getBoolean(PREF_CLEAR_FIELDS, true);
     }
 
-    private Algorithm algorithm() {
-        return prefs.getBoolean(PREF_VERSION, false) ? Algorithm.V2 : Algorithm.V1;
-    }
-
     private void modify() {
         String plain = password.getText().toString();
-        String modified = PasswordModifier.modify(plain, modifier.getText().toString(), algorithm());
+        String modified = PasswordModifier.modify(plain, modifier.getText().toString());
         if (modified == null) {
             Toast.makeText(this, R.string.fehlerKeinModifiziererSonderzeichen, Toast.LENGTH_LONG).show();
             return;
@@ -231,7 +225,6 @@ public class MainActivity extends AppCompatActivity {
             default: time = R.id.sec10; break;
         }
         menu.findItem(time).setChecked(true);
-        menu.findItem(algorithm() == Algorithm.V2 ? R.id.version_new : R.id.version_old).setChecked(true);
         return true;
     }
 
@@ -249,11 +242,6 @@ public class MainActivity extends AppCompatActivity {
             int millis = id == R.id.sec10 ? 10000 : id == R.id.sec15 ? 15000 : id == R.id.sec20 ? 20000 : 30000;
             prefs.edit().putInt(PREF_TIME_TO_RESET, millis).apply();
             item.setChecked(true);
-        } else if (id == R.id.version_old || id == R.id.version_new) {
-            prefs.edit().putBoolean(PREF_VERSION, id == R.id.version_new).apply();
-            item.setChecked(true);
-            result.setText("");
-            PasswordSession.clear();
         } else if (id == R.id.show_hide_all) {
             toggleAll();
         } else if (id == R.id.exit) {

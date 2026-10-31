@@ -1,6 +1,5 @@
 package de.modapp.pass.core;
 
-import de.modapp.pass.core.PasswordModifier.Algorithm;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -27,11 +26,10 @@ public final class CoreCompatibilityTest {
                     continue;
                 }
                 String[] parts = line.split(";", -1);
-                Algorithm algorithm = Algorithm.valueOf(parts[0]);
-                String password = decode(parts[1]);
-                String modifier = decode(parts[2]);
-                String expected = "ERROR".equals(parts[3]) ? null : decode(parts[3]);
-                String actual = PasswordModifier.modify(password, modifier, algorithm);
+                String password = decode(parts[0]);
+                String modifier = decode(parts[1]);
+                String expected = "ERROR".equals(parts[2]) ? null : decode(parts[2]);
+                String actual = PasswordModifier.modify(password, modifier);
                 checked++;
                 if (expected == null ? actual != null : !expected.equals(actual)) {
                     failed++;

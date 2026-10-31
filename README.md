@@ -13,7 +13,7 @@ Es gibt keine Passwortliste: Die App speichert keine Passwoerter.
 ## Wichtigste Regel
 
 Der Rechenweg in `PasswordModifier` darf nie geaendert werden, auch nicht bei scheinbaren Fehlern.
-Jede Aenderung aendert die Passwoerter des Nutzers. `core/src/test/resources/original-vectors.csv`
+Jede Aenderung aendert die Passwoerter des Nutzers. Ab App-Version 3.0.0/5.0.0 gibt es nur noch den Rechenweg "Version 1.0"; "Version 2.0" wurde entfernt und steckt nur noch in der Git-Historie. `core/src/test/resources/original-vectors.csv`
 enthaelt Referenzwerte aus dem Original (Zufallsdaten); jeder Build prueft dagegen.
 
 ## Bauen

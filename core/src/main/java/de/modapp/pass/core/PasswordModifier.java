@@ -7,24 +7,11 @@ import java.util.Locale;
  *
  * ACHTUNG: Das Ergebnis dieser Klasse IST das Passwort des Nutzers. Jede Aenderung
  * am Rechenweg sperrt ihn aus seinen Konten aus. Die Klasse bildet das Verhalten
- * von Windows 2.3.2 und Android 4.1.1 bewusst inklusive aller Eigenheiten ab
+ * von Windows 2.3.2 und Android 4.1.1 (jeweils Version 1.0 des Rechenwegs) bewusst inklusive aller Eigenheiten ab
  * (Reset auf 100 bei der Ziffer 0, das woertliche "null" bei Modifizierer-Wert 0).
  * CoreCompatibilityTest sichert das gegen Referenzwerte der Originalversion ab.
  */
 public final class PasswordModifier {
-
-    public enum Algorithm {
-        /** Menuepunkt "Alt" auf Android, versionAlg=1 auf Windows. */
-        V1(0),
-        /** Menuepunkt "Neu" auf Android, versionAlg=2 auf Windows. */
-        V2(10);
-
-        final int offset;
-
-        Algorithm(int offset) {
-            this.offset = offset;
-        }
-    }
 
     private static final int MULTIPLIKATOR = 11;
 
@@ -40,8 +27,8 @@ public final class PasswordModifier {
      * @return das Ergebnis oder {@code null}, wenn die Eingabe keines ergibt
      *         (ungueltiger Modifizierer oder der Fall, in dem das Original abstuerzt)
      */
-    public static String modify(String password, String modifier, Algorithm algorithm) {
-        int value = modifierValue(modifier, algorithm);
+    public static String modify(String password, String modifier) {
+        int value = modifierValue(modifier);
         if (value == MODIFIER_INVALID) {
             return null;
         }
@@ -50,9 +37,9 @@ public final class PasswordModifier {
             char c = password.charAt(i);
             if (c >= 'a' && c <= 'z') {
                 // String.valueOf: Das Original haengt hier ein null an, was "null" ergibt.
-                result.append(String.valueOf(changeCase(c, value, algorithm)));
+                result.append(String.valueOf(changeCase(c, value)));
             } else if (c >= 'A' && c <= 'Z') {
-                String changed = changeCase((char) (c + ('a' - 'A')), value, algorithm);
+                String changed = changeCase((char) (c + ('a' - 'A')), value);
                 if (changed == null) {
                     return null;
                 }
@@ -71,7 +58,7 @@ public final class PasswordModifier {
      * Eine 0 verwirft alle bisher gezaehlten Werte und setzt die Summe auf 100.
      * Das sieht wie ein Versehen aus, muss aber fuer bestehende Passwoerter so bleiben.
      */
-    public static int modifierValue(String modifier, Algorithm algorithm) {
+    public static int modifierValue(String modifier) {
         String lower = modifier.toLowerCase(Locale.GERMAN);
         if (lower.isEmpty()) {
             return MODIFIER_INVALID;
@@ -89,7 +76,7 @@ public final class PasswordModifier {
                 }
                 sum += digit;
             } else {
-                sum += letterValue(c, algorithm);
+                sum += letterValue(c);
             }
         }
         return sum / lower.length();
@@ -139,19 +126,19 @@ public final class PasswordModifier {
                 || type == Character.LETTER_NUMBER;
     }
 
-    private static int letterValue(char c, Algorithm algorithm) {
+    private static int letterValue(char c) {
         if (c >= 'a' && c <= 'z') {
-            return c - 'a' + 1 + algorithm.offset;
+            return c - 'a' + 1;
         }
         return 0;
     }
 
-    private static String changeCase(char c, int value, Algorithm algorithm) {
-        return integerToCase(letterValue(c, algorithm) * value * MULTIPLIKATOR, algorithm);
+    private static String changeCase(char c, int value) {
+        return integerToCase(letterValue(c) * value * MULTIPLIKATOR);
     }
 
-    private static String integerToCase(int number, Algorithm algorithm) {
-        int index = newI(number + algorithm.offset);
+    private static String integerToCase(int number) {
+        int index = newI(number);
         if (index < 1 || index > 26) {
             return null;
         }
