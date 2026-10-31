@@ -16,11 +16,10 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.PersistableBundle;
-import android.text.InputType;
+import android.text.method.PasswordTransformationMethod;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.widget.Button;
-import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -28,6 +27,11 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.app.NotificationCompat;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import com.google.android.material.textfield.TextInputLayout;
 import de.modapp.pass.core.PasswordModifier;
 
 /**
@@ -43,8 +47,6 @@ public class MainActivity extends AppCompatActivity {
     };
     private static final long AUTO_CLEAR_MILLIS = 300_000L;
     private static final String CHANNEL_REMINDER = "reminder";
-    private static final int HIDDEN = InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD;
-    private static final int VISIBLE = InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable autoClear = this::clearFields;
@@ -56,15 +58,16 @@ public class MainActivity extends AppCompatActivity {
     private EditText modifier;
     private EditText result;
     private TextView signCount;
-    private CheckBox hidePassword;
-    private CheckBox hideModifier;
-    private CheckBox hideResult;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         setContentView(R.layout.activity_main);
-        setSupportActionBar((Toolbar) findViewById(R.id.toolbar));
+        Toolbar toolbar = findViewById(R.id.toolbar);
+        setSupportActionBar(toolbar);
+        WindowCompat.getInsetsController(getWindow(), toolbar).setAppearanceLightStatusBars(false);
+        applyWindowInsets(toolbar);
         prefs = getPreferences(MODE_PRIVATE);
         removeObsoletePlaintext();
 
@@ -72,9 +75,6 @@ public class MainActivity extends AppCompatActivity {
         modifier = findViewById(R.id.modifier);
         result = findViewById(R.id.result);
         signCount = findViewById(R.id.sign_count);
-        hidePassword = bindHideBox(R.id.hide_password, password);
-        hideModifier = bindHideBox(R.id.hide_modifier, modifier);
-        hideResult = bindHideBox(R.id.hide_result, result);
 
         ((Button) findViewById(R.id.button_start)).setOnClickListener(v -> modify());
         ((Button) findViewById(R.id.button_copy)).setOnClickListener(v -> copy());
@@ -91,13 +91,16 @@ public class MainActivity extends AppCompatActivity {
         editor.apply();
     }
 
-    private CheckBox bindHideBox(int id, EditText field) {
-        CheckBox box = findViewById(id);
-        box.setOnCheckedChangeListener((view, hidden) -> {
-            field.setInputType(hidden ? HIDDEN : VISIBLE);
-            field.setSelection(field.length());
+    /** Ab Android 15 reicht die App bis unter die Systemleisten; hier wird der Abstand gesetzt. */
+    private void applyWindowInsets(Toolbar toolbar) {
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.root), (view, windowInsets) -> {
+            Insets bars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars()
+                    | WindowInsetsCompat.Type.displayCutout());
+            Insets ime = windowInsets.getInsets(WindowInsetsCompat.Type.ime());
+            toolbar.setPadding(bars.left, bars.top, bars.right, 0);
+            findViewById(R.id.scroll).setPadding(bars.left, 0, bars.right, Math.max(bars.bottom, ime.bottom));
+            return windowInsets;
         });
-        return box;
     }
 
     @Override
@@ -184,10 +187,15 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void toggleAll() {
-        boolean hide = !hidePassword.isChecked();
-        hidePassword.setChecked(hide);
-        hideModifier.setChecked(hide);
-        hideResult.setChecked(hide);
+        boolean hide = !(password.getTransformationMethod() instanceof PasswordTransformationMethod);
+        setHidden(R.id.password_layout, password, hide);
+        setHidden(R.id.modifier_layout, modifier, hide);
+        setHidden(R.id.result_layout, result, hide);
+    }
+
+    private void setHidden(int layoutId, EditText field, boolean hide) {
+        field.setTransformationMethod(hide ? PasswordTransformationMethod.getInstance() : null);
+        ((TextInputLayout) findViewById(layoutId)).refreshEndIconDrawableState();
     }
 
     private void showReminder() {

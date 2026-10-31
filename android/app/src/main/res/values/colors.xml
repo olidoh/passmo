@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Markenfarbe, in hellem und dunklem Design gleich -->
+    <color name="passmo_red">#960019</color>
+
+    <color name="md_primary">#960019</color>
+    <color name="md_on_primary">#FFFFFF</color>
+    <color name="md_primary_container">#FFDAD7</color>
+    <color name="md_on_primary_container">#410006</color>
+    <color name="md_secondary">#775653</color>
+    <color name="md_on_secondary">#FFFFFF</color>
+    <color name="md_secondary_container">#FFDAD7</color>
+    <color name="md_on_secondary_container">#2C1513</color>
+    <color name="md_surface">#FFF8F7</color>
+    <color name="md_on_surface">#231918</color>
+    <color name="md_on_surface_variant">#534341</color>
+    <color name="md_surface_container">#FCEAE8</color>
+    <color name="md_surface_container_high">#F6E4E2</color>
+    <color name="md_surface_container_highest">#F0DEDC</color>
+    <color name="md_outline">#857371</color>
+    <color name="md_outline_variant">#D8C2BF</color>
+    <color name="md_error">#BA1A1A</color>
+    <color name="md_on_error">#FFFFFF</color>
+</resources>
