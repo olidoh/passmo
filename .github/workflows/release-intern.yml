@@ -1,0 +1,188 @@
+# PassMo intern: bauen, Rechenweg und Signatur pruefen, zu Managed Google Play hochladen,
+# APK und Windows-ZIP als GitHub-Release ablegen.
+# Ausloesen: Actions > "Release intern" > "Run workflow" auf main, oder Tag "v<versionName>" pushen.
+# Ablauf und Regeln: docs/Veroeffentlichung.md
+name: Release intern (Managed Google Play)
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      track:
+        description: 'Play-Track: production = alle Geraete, internal = interner Test'
+        type: choice
+        default: production
+        options: [production, internal]
+      upload:
+        description: 'Zu Google Play hochladen (aus = nur bauen und pruefen)'
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-intern
+  cancel-in-progress: false
+
+env:
+  PACKAGE_NAME: de.modapp.passmo
+  # SHA-256 des Release-Zertifikats (passmo_key-0, CN=Marc-Oliver Dohrenbusch, 2023). NIE aendern.
+  # Mit einem anderen Schluessel nimmt Google Play die Version nicht an.
+  EXPECTED_CERT_SHA256: aca89c5f316459dd68b330857d2b000430eb8ef73154b635df3e7bdd30659eb6
+  UPLOAD: ${{ github.event_name == 'push' || inputs.upload }}
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    outputs:
+      name: ${{ steps.ver.outputs.name }}
+      code: ${{ steps.ver.outputs.code }}
+      file: ${{ steps.apk.outputs.file }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Pflicht-Secrets pruefen
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          noetig="KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD"
+          [ "$UPLOAD" = "true" ] && noetig="$noetig PLAY_SERVICE_ACCOUNT_JSON"
+          fehlt=0
+          for s in $noetig; do
+            if [ -z "${!s}" ]; then echo "::error::GitHub-Secret $s fehlt"; fehlt=1; fi
+          done
+          exit $fehlt
+
+      - name: Version lesen
+        id: ver
+        run: |
+          code=$(grep -oP '^\s*versionCode\s*=\s*\K\d+' android/app/build.gradle.kts)
+          name=$(grep -oP '^\s*versionName\s*=\s*"\K[^"]+' android/app/build.gradle.kts)
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "Version $name ($code)"
+          if [ "$GITHUB_REF_TYPE" = "tag" ] && [ "$GITHUB_REF_NAME" != "v$name" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME passt nicht zu versionName $name"; exit 1
+          fi
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "$UPLOAD" = "true" ]; then
+            [ "$GITHUB_REF_NAME" = "main" ] || { echo "::error::Veroeffentlichen nur von main"; exit 1; }
+            if git ls-remote --exit-code --tags origin "refs/tags/v$name" >/dev/null; then
+              echo "::error::Version $name wurde bereits veroeffentlicht (Tag v$name existiert). Version erhoehen."; exit 1
+            fi
+          fi
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Rechenweg gegen das Original pruefen
+        run: |
+          mkdir -p build/test
+          javac -encoding UTF-8 -d build/test \
+            core/src/main/java/de/modapp/pass/core/PasswordModifier.java \
+            core/src/test/java/de/modapp/pass/core/CoreCompatibilityTest.java
+          java -cp build/test:core/src/test/resources de.modapp.pass.core.CoreCompatibilityTest
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+
+      - name: Release-APK bauen
+        working-directory: android
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          PASSMO_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          PASSMO_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          PASSMO_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          PASSMO_KEYSTORE_FILE="$RUNNER_TEMP/release.keystore" gradle --no-daemon assembleRelease
+
+      - name: Paket, Version und Signatur pruefen
+        id: apk
+        run: |
+          apk=android/app/build/outputs/apk/release/app-release.apk
+          test -f "$apk" || { echo "::error::Signierte APK nicht gefunden"; exit 1; }
+          bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$bt/apksigner" verify --print-certs "$apk" > certs.txt
+          cat certs.txt
+          digests=$(grep 'certificate SHA-256 digest' certs.txt | awk '{print $NF}' | tr 'A-F' 'a-f' | sort -u)
+          signer=$(printf '%s\n' "$digests" | grep -c .)
+          ist=$(printf '%s\n' "$digests" | head -1)
+          if [ "$signer" != "1" ] || [ "$ist" != "$EXPECTED_CERT_SHA256" ]; then
+            echo "::error::FALSCHE SIGNATUR. Erwartet $EXPECTED_CERT_SHA256, gefunden $ist ($signer Signer). Abbruch."; exit 1
+          fi
+          badging=$("$bt/aapt2" dump badging "$apk" | head -1)
+          echo "$badging"
+          echo "$badging" | grep -q "package: name='$PACKAGE_NAME'" || { echo "::error::Falscher Paketname"; exit 1; }
+          echo "$badging" | grep -q "versionCode='${{ steps.ver.outputs.code }}'" || { echo "::error::versionCode im APK passt nicht"; exit 1; }
+          ziel="PassMo-${{ steps.ver.outputs.name }}.apk"
+          cp "$apk" "$ziel"
+          echo "file=$ziel" >> "$GITHUB_OUTPUT"
+          echo "Signatur OK ($ist)"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-release
+          path: ${{ steps.apk.outputs.file }}
+          retention-days: 30
+
+      - name: Zu Google Play hochladen
+        if: env.UPLOAD == 'true'
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          pip install --quiet google-api-python-client google-auth
+          python3 tools/play_upload.py \
+            --package "$PACKAGE_NAME" \
+            --apk "${{ steps.apk.outputs.file }}" \
+            --version-code "${{ steps.ver.outputs.code }}" \
+            --release-name "${{ steps.ver.outputs.name }}" \
+            --track "${{ inputs.track || 'production' }}"
+
+      - name: Aufraeumen
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.keystore"
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: .\desktop\build-windows.ps1
+        shell: powershell
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-release
+          path: build/*_Windows.zip
+          retention-days: 30
+
+  github-release:
+    needs: [android, windows]
+    if: github.ref_type == 'tag' || (github.event_name == 'workflow_dispatch' && inputs.upload && inputs.track == 'production')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: GitHub-Release mit APK und Windows-ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v${{ needs.android.outputs.name }}" dist/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "PassMo ${{ needs.android.outputs.name }} (${{ needs.android.outputs.code }})" \
+            --notes "Android-Signatur SHA-256: $EXPECTED_CERT_SHA256 – identisch mit der Version aus Managed Google Play."

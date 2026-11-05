@@ -28,3 +28,7 @@ Sie ist eine eigene App fuer die Verteilung ueber Intune (verwaltetes Google Pla
 Dafuer werden diese Repository-Secrets gebraucht:
 `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
 Der Keystore selbst gehoert nie ins Repository.
+
+## Veroeffentlichen
+
+Neue Versionen gehen ueber den Workflow `Release intern` an Intune (Managed Google Play), siehe [docs/Veroeffentlichung.md](docs/Veroeffentlichung.md).
