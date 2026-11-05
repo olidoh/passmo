@@ -1,7 +1,11 @@
 package de.modapp.pass.desktop;
 
 import de.modapp.pass.core.PasswordModifier;
+import java.awt.Component;
+import java.awt.Container;
 import java.awt.Desktop;
+import java.awt.Dimension;
+import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
@@ -10,6 +14,10 @@ import java.awt.datatransfer.Clipboard;
 import java.awt.datatransfer.DataFlavor;
 import java.awt.datatransfer.StringSelection;
 import java.awt.event.ActionListener;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
+import java.awt.event.InputEvent;
+import java.awt.event.KeyEvent;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -23,6 +31,7 @@ import javax.swing.BorderFactory;
 import javax.swing.ButtonGroup;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
+import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JMenu;
@@ -32,6 +41,7 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JRadioButtonMenuItem;
+import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 import javax.swing.UIManager;
@@ -39,9 +49,12 @@ import javax.swing.UIManager;
 /** Windows-Oberflaeche des Passwort Modifizierers. */
 public final class PassMoDesktop extends JFrame {
 
-    private static final String VERSION = "3.0.0";
+    private static final String VERSION = "3.1.0";
     private static final String KEY_TIME_TO_RESET = "timeToReset";
     private static final char ECHO = '•';
+    private static final String BASE_FONT = "passmo.baseFont";
+    private static final int BASE_GAP = 3;
+    private static final int BASE_BORDER = 12;
     private static final String DONATE_URL = "https://www.paypal.com/cgi-bin/webscr?cmd=_donations"
             + "&business=mail%40oliver%2ddohrenbusch%2ede&lc=US&item_name=Marc%2dOliver%20Dohrenbusch"
             + "&amount=0%2e50&currency_code=EUR&no_note=0&bn=PP%2dDonationsBF%3abtn_donateCC_LG%2egif%3aNonHostedGuest";
@@ -53,25 +66,82 @@ public final class PassMoDesktop extends JFrame {
     private final JCheckBox showModifier = new JCheckBox("anzeigen");
     private final JCheckBox showResult = new JCheckBox("anzeigen");
     private final JLabel signCount = new JLabel(" ");
+    private final JLabel status = new JLabel(" ");
     private final Properties settings = new Properties();
     private final Path settingsFile = settingsDirectory().resolve("prop.properties");
     private Timer clipboardTimer;
+    private Dimension baseSize;
+    private JPanel content;
+    private final Timer rescale = new Timer(80, e -> applyScale());
 
     private PassMoDesktop() {
         super("Passwort Modifizierer");
         loadSettings();
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setJMenuBar(buildMenu());
-        setContentPane(buildContent());
+        content = buildContent();
+        setContentPane(content);
         loadIcon();
         pack();
-        setMinimumSize(getSize());
+        baseSize = getSize();
+        setMinimumSize(baseSize);
         setLocationRelativeTo(null);
+        getRootPane().registerKeyboardAction(e -> copy(),
+                KeyStroke.getKeyStroke(KeyEvent.VK_C, InputEvent.ALT_DOWN_MASK), JComponent.WHEN_IN_FOCUSED_WINDOW);
+        rescale.setRepeats(false);
+        addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentResized(ComponentEvent e) {
+                rescale.restart();
+            }
+        });
+    }
+
+    /** Vergroessert die Schrift im gleichen Verhaeltnis wie das Fenster, nie kleiner als beim Start. */
+    private void applyScale() {
+        float factor = Math.max(1f, Math.min(
+                getWidth() / (float) baseSize.width, getHeight() / (float) baseSize.height));
+        scaleFonts(getContentPane(), factor);
+        scaleSpacing(content, factor);
+        getContentPane().revalidate();
+        getContentPane().repaint();
+    }
+
+    /** Abstaende zwischen den Feldern und Rand wachsen mit, damit die Maske das Fenster ausfuellt. */
+    private static void scaleSpacing(JPanel panel, float factor) {
+        GridBagLayout layout = (GridBagLayout) panel.getLayout();
+        for (Component child : panel.getComponents()) {
+            GridBagConstraints c = layout.getConstraints(child);
+            int gap = Math.round(BASE_GAP * factor);
+            c.insets = new Insets(gap, gap, gap, gap);
+            layout.setConstraints(child, c);
+        }
+        int border = Math.round(BASE_BORDER * factor);
+        panel.setBorder(BorderFactory.createEmptyBorder(border, border, border, border));
+    }
+
+    private static void scaleFonts(Container container, float factor) {
+        for (Component child : container.getComponents()) {
+            if (child instanceof JComponent) {
+                JComponent component = (JComponent) child;
+                Font base = (Font) component.getClientProperty(BASE_FONT);
+                if (base == null && component.getFont() != null) {
+                    base = component.getFont();
+                    component.putClientProperty(BASE_FONT, base);
+                }
+                if (base != null) {
+                    component.setFont(base.deriveFont(base.getSize2D() * factor));
+                }
+            }
+            if (child instanceof Container) {
+                scaleFonts((Container) child, factor);
+            }
+        }
     }
 
     private JPanel buildContent() {
         JPanel panel = new JPanel(new GridBagLayout());
-        panel.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
+        panel.setBorder(BorderFactory.createEmptyBorder(BASE_BORDER, BASE_BORDER, BASE_BORDER, BASE_BORDER));
         addField(panel, 0, "Original Passwort", password, showPassword);
         addField(panel, 2, "Modifizierer (keine Sonderzeichen)", modifier, showModifier);
         addField(panel, 4, "Modifiziertes Passwort", result, showResult);
@@ -83,11 +153,14 @@ public final class PassMoDesktop extends JFrame {
         panel.add(signCount, constraints(0, 6, 2));
         JPanel buttons = new JPanel();
         buttons.add(button("Start", run));
-        buttons.add(button("Kopieren", e -> copy()));
+        JButton copyButton = button("Kopieren (Alt+C)", e -> copy());
+        copyButton.setToolTipText("Modifiziertes Passwort in die Zwischenablage kopieren");
+        buttons.add(copyButton);
         buttons.add(button("Clear", e -> clearAll()));
         buttons.add(button("3er-Blocks", e -> toggleBlocks()));
         buttons.add(button("Alle anzeigen/verbergen", e -> toggleAll()));
         panel.add(buttons, constraints(0, 7, 2));
+        panel.add(status, constraints(0, 8, 2));
         return panel;
     }
 
@@ -107,7 +180,7 @@ public final class PassMoDesktop extends JFrame {
         c.gridy = y;
         c.gridwidth = width;
         c.fill = GridBagConstraints.HORIZONTAL;
-        c.insets = new Insets(3, 3, 3, 3);
+        c.insets = new Insets(BASE_GAP, BASE_GAP, BASE_GAP, BASE_GAP);
         return c;
     }
 
@@ -158,13 +231,26 @@ public final class PassMoDesktop extends JFrame {
     }
 
     private void copy() {
+        if (result.getPassword().length == 0) {
+            if (password.getPassword().length == 0) {
+                return;
+            }
+            modify();
+        }
         String text = new String(result.getPassword());
+        if (text.isEmpty()) {
+            return;
+        }
         Clipboard clipboard = Toolkit.getDefaultToolkit().getSystemClipboard();
         clipboard.setContents(new StringSelection(text), null);
         if (clipboardTimer != null) {
             clipboardTimer.stop();
         }
-        clipboardTimer = new Timer(clipboardDelay(), e -> clearClipboardIfUnchanged(text));
+        status.setText("Kopiert, die Zwischenablage wird nach " + clipboardDelay() / 1000 + " Sekunden geleert.");
+        clipboardTimer = new Timer(clipboardDelay(), e -> {
+            clearClipboardIfUnchanged(text);
+            status.setText(" ");
+        });
         clipboardTimer.setRepeats(false);
         clipboardTimer.start();
     }
@@ -195,6 +281,7 @@ public final class PassMoDesktop extends JFrame {
         modifier.setText("");
         result.setText("");
         signCount.setText(" ");
+        status.setText(" ");
         clearClipboardIfUnchanged(current);
     }
 

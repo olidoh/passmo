@@ -4,7 +4,7 @@ $ErrorActionPreference = 'Stop'
 $jdk = if ($env:JAVA_HOME) { "$env:JAVA_HOME\bin" } else { 'C:\Program Files\Eclipse Adoptium\jdk-17.0.20.101-hotspot\bin' }
 $root = Resolve-Path "$PSScriptRoot\.."
 $build = "$root\build\windows"
-$version = '3.0.0'
+$version = '3.1.0'
 
 Remove-Item $build -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory "$build\classes", "$build\testclasses", "$build\input" | Out-Null
