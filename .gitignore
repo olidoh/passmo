@@ -13,3 +13,7 @@ originals/
 *.keystore
 *.jks
 keystore.properties
+
+# Dienstkonto-Schluessel (Google Cloud) gehoeren nie ins Repository
+*.json
+!core/**/*.json
