@@ -35,13 +35,31 @@ Interner Test statt alle Geräte: Track `internal` wählen.
 ## Einmalige Einrichtung des Uploads
 
 Die erste Version (5.0.0, versionCode 16) wurde von Hand in Intune als private App angelegt.
-Für den automatischen Upload:
+PassMo nutzt ein eigenes Dienstkonto, unabhängig von easyTDD.
 
-1. Play Console des Kontos öffnen, über das Intune private Apps veröffentlicht
-   (dasselbe wie bei easyTDD): *Nutzer und Berechtigungen* › Dienstkonto
-   `play-upload@easytdd-publish.iam.gserviceaccount.com` für **PassMo** mit Release-Rechten freigeben.
-2. Im PassMo-Repository das Secret `PLAY_SERVICE_ACCOUNT_JSON` anlegen
-   (kompletter Inhalt der JSON-Datei dieses Dienstkontos).
+1. **Google-Cloud-Projekt** anlegen: <https://console.cloud.google.com/projectcreate>, Name `passmo-publish`.
+2. **API aktivieren** (Projekt `passmo-publish` oben ausgewählt):
+   <https://console.cloud.google.com/apis/library/androidpublisher.googleapis.com> › *Aktivieren*.
+3. **Dienstkonto anlegen:** *IAM und Verwaltung › Dienstkonten › Dienstkonto erstellen*, Name `play-upload`.
+   Projektrollen sind nicht nötig. Die E-Mail-Adresse notieren
+   (z. B. `play-upload@passmo-publish.iam.gserviceaccount.com`).
+4. **Schlüssel erzeugen:** Dienstkonto öffnen › *Schlüssel › Schlüssel hinzufügen › Neuen Schlüssel erstellen › JSON*.
+   Die Datei wird heruntergeladen.
+5. **In der Play Console freigeben** (das Konto, in dem Intune PassMo angelegt hat):
+   *Nutzer und Berechtigungen › Neue Nutzer einladen* › E-Mail des Dienstkontos ›
+   *App-Berechtigungen › App hinzufügen › PassMo* › Rechte „Releases für die Produktion …“ und
+   „Releases für Test-Tracks …“ › *Nutzer einladen*.
+6. **GitHub-Secret:** Den kompletten Dateiinhalt in die Zwischenablage holen
+
+   ```powershell
+   Get-Content -Raw "$env:USERPROFILE\Downloads\<Dateiname>.json" | Set-Clipboard
+   ```
+
+   und unter *Settings › Secrets and variables › Actions* als `PLAY_SERVICE_ACCOUNT_JSON` einfügen.
+   Danach die JSON-Datei aus „Downloads“ an einen sicheren, nicht geteilten Ort verschieben.
+7. Neue Rechte in der Play Console wirken teils erst nach einigen Stunden (bis zu 24 h).
+
+Der Workflow prüft den Aufbau des Schlüssels als ersten Schritt und meldet fehlende Felder sofort.
 
 ## GitHub-Secrets (Repo › Settings › Secrets and variables › Actions)
 
@@ -67,5 +85,7 @@ nicht aktiv, muss die App im Intune Admin Center (Managed Google Play) erneut **
 | `versionCode … nicht höher` | Version vergessen zu erhöhen → Schritt 2. |
 | `Tag … passt nicht zu versionName` | Tag muss `v` + versionName aus `android/app/build.gradle.kts` sein. |
 | `Version … bereits veröffentlicht` | Diese Version gibt es schon → Schritt 2. |
+| `PLAY_SERVICE_ACCOUNT_JSON unvollstaendig` / `kein gueltiges JSON` | Nicht der komplette Dateiinhalt im Secret. Mit dem Befehl aus Schritt 6 erneut einfügen. |
 | HTTP 403 / `The caller does not have permission` | Dienstkonto in der Play Console für PassMo nicht oder ohne Release-Rechte freigegeben; teils bis zu 24 h Wartezeit. |
+| `API has not been used in project …` | Schritt 2: API im Projekt `passmo-publish` aktivieren. |
 | HTTP 404 / `Package not found` | Dienstkonto gehört zu einem anderen Play-Konto als dem, in dem Intune PassMo angelegt hat. |

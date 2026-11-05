@@ -58,7 +58,23 @@ jobs:
           for s in $noetig; do
             if [ -z "${!s}" ]; then echo "::error::GitHub-Secret $s fehlt"; fehlt=1; fi
           done
-          exit $fehlt
+          [ "$fehlt" = "0" ] || exit 1
+          if [ "$UPLOAD" = "true" ]; then
+            # Prueft nur den Aufbau des Schluessels; gibt nichts Geheimes aus.
+            python3 - <<'PY'
+          import json, os, sys
+          try:
+              info = json.loads(os.environ["PLAY_SERVICE_ACCOUNT_JSON"])
+          except ValueError:
+              sys.exit("::error::PLAY_SERVICE_ACCOUNT_JSON ist kein gueltiges JSON. Kompletten Dateiinhalt einfuegen.")
+          if not isinstance(info, dict) or info.get("type") != "service_account":
+              sys.exit("::error::PLAY_SERVICE_ACCOUNT_JSON ist kein Dienstkonto-Schluessel (type muss service_account sein).")
+          fehlend = [f for f in ("client_email", "token_uri", "private_key", "project_id") if not info.get(f)]
+          if fehlend:
+              sys.exit("::error::PLAY_SERVICE_ACCOUNT_JSON unvollstaendig, es fehlt: " + ", ".join(fehlend))
+          print("Dienstkonto:", info["client_email"])
+          PY
+          fi
 
       - name: Version lesen
         id: ver
