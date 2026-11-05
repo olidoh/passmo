@@ -22,6 +22,8 @@ if ($LASTEXITCODE -ne 0) { throw 'Test kompilieren fehlgeschlagen' }
 if ($LASTEXITCODE -ne 0) { throw 'Kompatibilitaetstest fehlgeschlagen' }
 
 Copy-Item "$PSScriptRoot\resources\passmo.png" "$build\classes\passmo.png"
+# Einzige Quelle der Versionsnummer: $version oben. Die App zeigt sie unter Hilfe > Info an.
+[IO.File]::WriteAllText("$build\classes\version.properties", "version=$version`n")
 & "$jdk\jar.exe" --create --file "$build\input\passmo.jar" --main-class de.modapp.pass.desktop.PassMoDesktop -C "$build\classes" .
 if ($LASTEXITCODE -ne 0) { throw 'JAR fehlgeschlagen' }
 

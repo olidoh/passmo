@@ -19,5 +19,6 @@
         </menu>
     </item>
     <item android:id="@+id/show_hide_all" android:title="@string/showHideAll" />
+    <item android:id="@+id/info" android:title="@string/info" />
     <item android:id="@+id/exit" android:title="@string/exit" />
 </menu>

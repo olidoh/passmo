@@ -49,7 +49,8 @@ import javax.swing.UIManager;
 /** Windows-Oberflaeche des Passwort Modifizierers. */
 public final class PassMoDesktop extends JFrame {
 
-    private static final String VERSION = "3.1.0";
+    /** Kommt aus version.properties, die build-windows.ps1 beim Bauen anlegt. */
+    private static final String VERSION = readVersion();
     private static final String KEY_TIME_TO_RESET = "timeToReset";
     private static final char ECHO = '•';
     private static final String BASE_FONT = "passmo.baseFont";
@@ -307,6 +308,19 @@ public final class PassMoDesktop extends JFrame {
         } catch (IOException | UnsupportedOperationException e) {
             JOptionPane.showMessageDialog(this, "Der Browser konnte nicht geoeffnet werden.");
         }
+    }
+
+    private static String readVersion() {
+        try (InputStream in = PassMoDesktop.class.getResourceAsStream("/version.properties")) {
+            if (in != null) {
+                Properties props = new Properties();
+                props.load(in);
+                return props.getProperty("version", "unbekannt");
+            }
+        } catch (IOException ignored) {
+            // Ohne Datei zeigt Info "unbekannt" an.
+        }
+        return "unbekannt";
     }
 
     private static Path settingsDirectory() {

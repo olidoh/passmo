@@ -26,4 +26,6 @@
     <string name="txtOPasswort">Original Passwort</string>
     <string name="block_too_short">Kein mindestens 3-stelliges modifiziertes Passwort zur Blockdarstellung</string>
     <string name="copied_for">Für %1$d Sekunden kopiert</string>
+    <string name="info">Info</string>
+    <string name="info_text">Version %1$s (%2$d)\nCopyright by Marc-Oliver Dohrenbusch</string>
 </resources>

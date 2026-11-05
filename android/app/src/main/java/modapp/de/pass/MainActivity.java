@@ -31,6 +31,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputLayout;
 import de.modapp.pass.core.PasswordModifier;
 
@@ -252,6 +253,8 @@ public class MainActivity extends AppCompatActivity {
             item.setChecked(true);
         } else if (id == R.id.show_hide_all) {
             toggleAll();
+        } else if (id == R.id.info) {
+            showInfo();
         } else if (id == R.id.exit) {
             clearFields();
             finish();
@@ -259,6 +262,23 @@ public class MainActivity extends AppCompatActivity {
             return super.onOptionsItemSelected(item);
         }
         return true;
+    }
+
+    private void showInfo() {
+        String name = "?";
+        long code = 0;
+        try {
+            android.content.pm.PackageInfo info = getPackageManager().getPackageInfo(getPackageName(), 0);
+            name = info.versionName;
+            code = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P ? info.getLongVersionCode() : info.versionCode;
+        } catch (PackageManager.NameNotFoundException ignored) {
+            // Die eigene App ist immer installiert.
+        }
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.app_name)
+                .setMessage(getString(R.string.info_text, name, code))
+                .setPositiveButton(android.R.string.ok, null)
+                .show();
     }
 
     private void requestReminderPermission() {
