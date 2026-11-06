@@ -10,7 +10,7 @@ Windows-ZIP als GitHub-Release ab.
 | Was | Wert |
 |---|---|
 | Paketname | `de.modapp.passmo` |
-| Signaturschlüssel | `android_studio-keystore.jks`, Alias `passmo_key-0`, CN=Marc-Oliver Dohrenbusch, gültig bis 2073 |
+| Signaturschlüssel | `android_studio-keystore.jks`, Alias `passmo_key-0`, CN=Marc-Oliver Dohrenbusch, gültig bis 2073, liegt in `HiDrive\Sync\Schluessel\passmo` |
 | Zertifikat SHA-256 | `AC:A8:9C:5F:31:64:59:DD:68:B3:30:85:7D:2B:00:04:30:EB:8E:F7:31:54:B6:35:DF:3E:7B:DD:30:65:9E:B6` |
 | Rechenweg | Nur „Version 1.0“; `PasswordModifier` nie ändern |
 | Play App Signing | **nicht einschalten** – sonst passen Play-Version und Direkt-APK nicht mehr zusammen |
@@ -56,7 +56,7 @@ PassMo nutzt ein eigenes Dienstkonto, unabhängig von easyTDD.
    ```
 
    und unter *Settings › Secrets and variables › Actions* als `PLAY_SERVICE_ACCOUNT_JSON` einfügen.
-   Danach die JSON-Datei aus „Downloads“ an einen sicheren, nicht geteilten Ort verschieben.
+   Danach die JSON-Datei aus „Downloads“ nach `HiDrive\Sync\Schluessel\passmo` verschieben (nicht ins Projekt).
 7. Neue Rechte in der Play Console wirken teils erst nach einigen Stunden (bis zu 24 h).
 
 Der Workflow prüft den Aufbau des Schlüssels als ersten Schritt und meldet fehlende Felder sofort.
