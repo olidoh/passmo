@@ -43,6 +43,8 @@ jobs:
         run: gradle --no-daemon assembleDebug assembleRelease
 
       - uses: actions/upload-artifact@v4
+        # Volles Artefakt-Kontingent soll den Lauf nicht abbrechen; die APK steht auch im Release bzw. bei Google Play.
+        continue-on-error: true
         with:
           name: android-apks
           path: android/app/build/outputs/apk/**/*.apk
@@ -59,6 +61,8 @@ jobs:
       - run: .\desktop\build-windows.ps1
         shell: powershell
       - uses: actions/upload-artifact@v4
+        # Volles Artefakt-Kontingent soll den Lauf nicht abbrechen; die APK steht auch im Release bzw. bei Google Play.
+        continue-on-error: true
         with:
           name: windows
           path: build/*_Windows.zip
