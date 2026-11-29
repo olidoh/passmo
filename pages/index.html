@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anleitung – Passwort Modifizierer</title>
+<meta name="description" content="Anleitung für die App Passwort Modifizierer">
+<style>
+:root{--akzent:#960019;--akzent-hell:#f7e6e9;--text:#1f1f1f;--grau:#5f5f5f;--linie:#e3e3e3;--flaeche:#fafafa}
+@media (prefers-color-scheme:dark){:root{--akzent:#e06a7d;--akzent-hell:#3a1a20;--text:#ececec;--grau:#b0b0b0;--linie:#383838;--flaeche:#1b1b1b}body{background:#121212}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:17px;line-height:1.6;color:var(--text)}
+header{background:var(--akzent);color:#fff;padding:28px 0 22px}
+header .inner,footer .inner{padding:0 20px}
+header .inner,main,footer .inner{max-width:780px;margin:0 auto}
+header h1{margin:0;font-size:1.9rem;line-height:1.2}
+header p{margin:6px 0 0;opacity:.92}
+nav{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
+nav a{color:#fff;text-decoration:none;padding:6px 14px;border:1px solid rgba(255,255,255,.55);border-radius:999px;font-size:.95rem}
+nav a.aktiv{background:#fff;color:#960019;border-color:#fff}
+main{padding:8px 20px 40px}
+h2{font-size:1.3rem;margin:34px 0 8px;color:var(--akzent)}
+h3{font-size:1.05rem;margin:22px 0 4px}
+a{color:var(--akzent)}
+ul,ol{padding-left:1.3em}
+li{margin:4px 0}
+.kurz{background:var(--akzent-hell);border-left:4px solid var(--akzent);padding:14px 18px;border-radius:6px;margin:22px 0}
+.kurz ul{margin:6px 0 0}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--linie)}
+th{background:var(--flaeche)}
+code{font-size:.9em;background:var(--flaeche);padding:1px 5px;border-radius:4px;border:1px solid var(--linie)}
+.adresse{background:var(--flaeche);border:1px solid var(--linie);border-radius:6px;padding:12px 16px}
+footer{border-top:1px solid var(--linie);color:var(--grau);font-size:.9rem;padding:18px 0 30px}
+footer a{color:var(--grau)}
+</style>
+</head>
+<body>
+<header><div class="inner">
+<h1>Passwort Modifizierer</h1>
+<p>PassMo – aus Passwort und Modifizierer reproduzierbar ein starkes Passwort berechnen</p>
+<nav><a href="" class="aktiv">Anleitung</a><a href="datenschutz/">Datenschutz</a><a href="https://github.com/olidoh/passmo">Quellcode auf GitHub</a></nav>
+</div></header>
+<main>
+
+<p>Der Passwort Modifizierer (PassMo) berechnet aus einem <strong>Passwort</strong>, das Sie sich merken, und einem <strong>Modifizierer</strong> (zum Beispiel dem Namen der Webseite) ein neues, modifiziertes Passwort. Mit denselben Eingaben kommt immer genau dasselbe Ergebnis heraus. Deshalb muss nichts gespeichert werden – es gibt keine Passwortliste, die verloren gehen oder gestohlen werden könnte.</p>
+
+<h2>Passwort berechnen</h2>
+<ol>
+<li>Ihr <strong>Original Passwort</strong> eingeben.</li>
+<li>Den <strong>Modifizierer</strong> eingeben, zum Beispiel <code>amazon</code> für Ihr Amazon-Konto (ohne Sonderzeichen).</li>
+<li><strong>Start</strong> tippen. Das modifizierte Passwort erscheint.</li>
+<li><strong>Kopieren</strong> tippen und das Ergebnis im Anmeldefeld einfügen. Die Zwischenablage wird nach einer einstellbaren Zeit (10 bis 30 Sekunden) automatisch wieder geleert.</li>
+</ol>
+<p>Tipp: Wählen Sie Modifizierer, die Sie sich leicht wieder herleiten können, und schreiben Sie sie immer gleich (Groß-/Kleinschreibung zählt).</p>
+
+<h2>Weitere Knöpfe</h2>
+<ul>
+<li><strong>3er-Blocks</strong> zeigt das Ergebnis in Dreiergruppen, damit Sie es leichter abtippen können (zum Beispiel auf einem anderen Gerät). Nochmal tippen schaltet zurück.</li>
+<li><strong>Löschen</strong> leert alle Felder sofort. Im Menü können Sie einstellen, dass die App die Felder nach einiger Zeit selbst leert.</li>
+</ul>
+
+<h2>PassMo-Tastatur</h2>
+<p>Mit der eingebauten Tastatur können Sie das berechnete Passwort direkt in andere Apps eingeben, ohne die Zwischenablage zu nutzen:</p>
+<ol>
+<li>Android-Einstellungen › <strong>System › Tastatur › Bildschirmtastatur</strong> (je nach Gerät ähnlich) › <strong>PassMo</strong> aktivieren.</li>
+<li>Android zeigt dabei einen allgemeinen Hinweis, dass Tastaturen eingegebenen Text erfassen können. PassMo speichert und sendet nichts (siehe <a href="datenschutz/">Datenschutz</a>).</li>
+<li>Im Anmeldefeld einer App auf die Tastatur <strong>PassMo Keyboard</strong> umschalten (deutsches Layout) und über die PassMo-Taste das zuvor berechnete Passwort einfügen.</li>
+</ol>
+
+<h2>Wichtig</h2>
+<p>Der Rechenweg wird nie geändert, damit Ihre Passwörter auch mit künftigen Versionen gleich bleiben. Die Windows-Version berechnet mit denselben Eingaben dasselbe Ergebnis.</p>
+
+</main>
+<footer><div class="inner">
+© 2026 Marc-Oliver Dohrenbusch · Quellcode unter der <a href="https://github.com/olidoh/passmo/blob/main/LICENSE">Apache-Lizenz 2.0</a> ·
+<a href="https://oliver-dohrenbusch.de">oliver-dohrenbusch.de</a> · <a href="mailto:mail@oliver-dohrenbusch.de">Kontakt</a>
+</div></footer>
+</body>
+</html>
