@@ -1,0 +1,19 @@
+Password Modifier (PassMo) computes a strong, unique password for every account from a password you remember and a modifier – for example the name of the website.
+
+The same inputs always produce exactly the same result. That's why PassMo stores nothing: there is no password list that could be lost or stolen.
+
+How it works
+• Enter your master password
+• Enter a modifier, e.g. "amazon"
+• Tap Start – the modified password appears
+• Copy it and paste it into the login field
+
+Features
+• Clipboard is cleared automatically after 10 to 30 seconds
+• PassMo keyboard: enter the password directly in other apps without the clipboard
+• Display in groups of three for easy typing on another device
+• Optionally clear the fields automatically
+• Same results as the Windows version – the algorithm never changes with updates
+
+No internet, no account, no ads. PassMo neither stores nor sends any data.
+The app is in German. Source code under the Apache License 2.0.
