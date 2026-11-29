@@ -1,0 +1,19 @@
+Der Passwort Modifizierer (PassMo) berechnet aus einem Passwort, das Sie sich merken, und einem Modifizierer – zum Beispiel dem Namen der Webseite – ein starkes, eigenes Passwort für jedes Konto.
+
+Mit denselben Eingaben kommt immer genau dasselbe Ergebnis heraus. Deshalb speichert PassMo nichts: Es gibt keine Passwortliste, die verloren gehen oder gestohlen werden könnte.
+
+So geht's
+• Merkpasswort eingeben
+• Modifizierer eingeben, z. B. „amazon“
+• Start tippen – das modifizierte Passwort erscheint
+• Kopieren und im Anmeldefeld einfügen
+
+Funktionen
+• Zwischenablage wird nach 10 bis 30 Sekunden automatisch geleert
+• PassMo-Tastatur: das Passwort direkt in andere Apps eingeben, ohne Zwischenablage
+• Anzeige in Dreiergruppen zum leichten Abtippen auf einem anderen Gerät
+• Felder auf Wunsch automatisch leeren
+• Gleiche Ergebnisse wie die Windows-Version – der Rechenweg bleibt bei Updates unverändert
+
+Ohne Internet, ohne Konto, ohne Werbung. PassMo speichert und sendet keine Daten.
+Quellcode unter der Apache-Lizenz 2.0.

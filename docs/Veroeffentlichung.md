@@ -90,3 +90,26 @@ nicht aktiv, muss die App im Intune Admin Center (Managed Google Play) erneut **
 | HTTP 403 / `The caller does not have permission` | Dienstkonto in der Play Console für PassMo nicht oder ohne Release-Rechte freigegeben; teils bis zu 24 h Wartezeit. |
 | `API has not been used in project …` | Schritt 2: API im Projekt `passmo-publish` aktivieren. |
 | HTTP 404 / `Package not found` | Dienstkonto gehört zu einem anderen Play-Konto als dem, in dem Intune PassMo angelegt hat. |
+
+## Store-Eintrag
+
+Texte, Symbol, Vorstellungsgrafik und Screenshots liegen im Ordner `play/`:
+
+| Datei | Inhalt |
+|---|---|
+| `play/de-DE/titel.txt` | App-Name, max. 30 Zeichen |
+| `play/de-DE/kurzbeschreibung.txt` | Kurzbeschreibung, max. 80 Zeichen |
+| `play/de-DE/beschreibung.txt` | Vollständige Beschreibung, max. 4000 Zeichen |
+| `play/icon-512.png` | App-Symbol 512 × 512 |
+| `play/feature-graphic.png` | Vorstellungsgrafik 1024 × 500 |
+| `play/screenshots/telefon/` | Handy-Screenshots, 2 bis 8, alphabetisch sortiert |
+| `play/screenshots/tablet7/`, `tablet10/` | optional, Tablet-Screenshots |
+
+Ändern, pushen, dann Workflow `store-eintrag.yml` starten:
+
+```
+gh api -X POST repos/olidoh/passmo/actions/workflows/store-eintrag.yml/dispatches -f ref=main -f 'inputs[hochladen]=true'
+```
+
+Ohne `hochladen=true` prüft der Workflow nur (Längen, Bildgrößen) und zeigt den aktuellen Eintrag bei Google Play.
+Er ersetzt jeweils alle Bilder eines Typs. Eine neue App-Version ist dafür nicht nötig.
