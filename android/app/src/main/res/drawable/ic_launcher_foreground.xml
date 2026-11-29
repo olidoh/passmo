@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <path
-        android:fillColor="#FFFFFF"
-        android:fillType="evenOdd"
-        android:pathData="M38,32h32a6,6 0 0 1 6,6v30a6,6 0 0 1 -6,6h-2v3h-6v-3h-16v3h-6v-3h-2a6,6 0 0 1 -6,-6v-30a6,6 0 0 1 6,-6zM41,39v28h26v-28zM54,44a9,9 0 1 1 0,18a9,9 0 0 1 0,-18zM54,49a4,4 0 1 0 0,8a4,4 0 0 0 0,-8z" />
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Vorhängeschloss mit Umwandlungs-Pfeil -->
+    <path android:strokeColor="#FFFFE7A3" android:strokeWidth="4.2" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M43,52 L43,45 A9,9 0 0,1 61,45 L61,52" />
+    <path android:fillColor="#FFFFB300" android:pathData="M36,52 L68,52 A3,3 0 0,1 71,55 L71,74 A3,3 0 0,1 68,77 L36,77 A3,3 0 0,1 33,74 L33,55 A3,3 0 0,1 36,52 Z" />
+    <path android:fillColor="#FF1B1F3B" android:pathData="M52,58 A4,4 0 0,1 54.2,65.3 L55,70 L49,70 L49.8,65.3 A4,4 0 0,1 52,58 Z" />
+    <path android:strokeColor="#FF80DEEA" android:strokeWidth="3" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M79.5,42 A7.5,7.5 0 1,1 72,34.5" />
+    <path android:fillColor="#FF80DEEA" android:pathData="M71,30.5 L76,34.5 L71,38.5 Z" />
 </vector>
