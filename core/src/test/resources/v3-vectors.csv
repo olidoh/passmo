@@ -1,0 +1,20 @@
+# passwort(base64);modifizierer(base64);ergebnis(base64 oder ERROR)
+# Rechenweg Version 3.0. Feste Testwerte: Weicht ein Wert ab, wurde der Rechenweg veraendert.
+TWVpbkdlaGVpbWVzUHcxIQ==;YW1hem9u;bCtKaWZvN1dII2VjN0ZlMQ==
+TWVpbkdlaGVpbWVzUHcxIQ==;QW1hem9uIA==;bCtKaWZvN1dII2VjN0ZlMQ==
+TWVpbkdlaGVpbWVzUHcxIQ==;ZWJheQ==;QCNneE9ZQDBsJEAhKk5sYg==
+TWVpbkdlaGVpbWVzUHcxIQ==;YW1hem9uMg==;cUpIR0xoJHNNWCZuaDJLWA==
+YQ==;Yg==;K0lvUTdXVXlBJGliNTUrPQ==
+cGFzc3dvcnQ=;eA==;M3ltVHFyJk9kSmw3VU0kNg==
+UMOkc3N3w7ZydC3Dn+KCrA==;bcO8bGxlcg==;Mk1vTj0hM3BGRTdaM2stQA==
+UGHMiHNzd29ydA==;bXXMiGxsZXI=;JDQ1enRxQ2VndWs/dWJMPw==
+ICAgbGVlciB6ZWljaGVuICAg;bW9kaWZpemllcmVy;bDk5bVhvMXpnQGpYR3MrQg==
+8J+YgCBFbW9qaSDwn5SR;Z29vZ2xl;KnRyaGJaYS0wNklzTWV2JQ==
+U2VociBsYW5nZXMgUGFzc3dvcnQgbWl0IHZpZWxlbiBXb2VydGVybiAxMjM0NTY3ODkwICEiwqckJSYvKCk9Pw==;YmFuazAx;NkJEVmJLOGVoQTEzaj1nPQ==
+MDAwMA==;MA==;S0g5RnpTeEJpQEFJJTd0cw==
+eA==;WlpaWlpaWlpaWg==;T010bmxWSVUlNSpxMnIrMQ==
+VGVzdA==;YW1hLnpvbg==;ERROR
+;YW1hem9u;ERROR
+VGVzdA==;;ERROR
+VGVzdA==;ICAg;ERROR
+VGVzdA==;d2ViX2Rl;MnJoMGw5VXNlNmE9ZjYtRA==

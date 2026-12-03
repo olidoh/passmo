@@ -12,9 +12,26 @@ Es gibt keine Passwortliste: Die App speichert keine Passwoerter.
 
 ## Wichtigste Regel
 
-Der Rechenweg in `PasswordModifier` darf nie geaendert werden, auch nicht bei scheinbaren Fehlern.
-Jede Aenderung aendert die Passwoerter des Nutzers. Ab App-Version 3.0.0/5.0.0 gibt es nur noch den Rechenweg "Version 1.0"; "Version 2.0" wurde entfernt und steckt nur noch in der Git-Historie. `core/src/test/resources/original-vectors.csv`
-enthaelt Referenzwerte aus dem Original (Zufallsdaten); jeder Build prueft dagegen.
+Die Rechenwege in `PasswordModifier` (Version 1.0) und `PasswordModifierV3` (Version 3.0) duerfen nie geaendert werden,
+auch nicht bei scheinbaren Fehlern. Jede Aenderung aendert die Passwoerter des Nutzers.
+
+| Rechenweg | Klasse | Referenzwerte |
+| --- | --- | --- |
+| Version 1.0 (bisherige Passwoerter, Standard) | `PasswordModifier` | `original-vectors.csv`, aus dem Original-JAR 2.3.2 (Zufallsdaten) |
+| Version 3.0 (sicher, ab Windows 3.2.0 / Android 5.1.0) | `PasswordModifierV3` | `v3-vectors.csv`, unabhaengig mit Python nachgerechnet |
+
+"Version 2.0" war ein frueherer Rechenweg, der ab App-Version 3.0.0/5.0.0 entfernt wurde und nur noch in der Git-Historie steckt.
+Die Bezeichnung wird deshalb nicht wiederverwendet. Version 3.0 ist der letzte Rechenweg; weitere sind nicht vorgesehen.
+Jeder Build prueft beide Rechenwege gegen ihre Referenzwerte.
+
+### Version 3.0 im Ueberblick
+
+- PBKDF2-HMAC-SHA256, 310.000 Iterationen; Schluessel: Passwort (Unicode NFC, UTF-8), Salz: `passmo-v3:` + Modifizierer
+  (getrimmt, kleingeschrieben, NFC).
+- Ergebnis immer 16 Zeichen mit mindestens einem Klein- und Grossbuchstaben, einer Ziffer und einem Sonderzeichen aus `!#$%&*+-=?@_`.
+- Fuer ein neues Passwort bei derselben Seite den Modifizierer abwandeln (z. B. `amazon2`).
+- Die Auswahl steht im Menue "Rechenweg" (Windows: Schluessel `rechenweg` in `prop.properties`, Android: Einstellung `rechenweg`).
+  Die alten Schluessel `versionAlg` / `oldNewVersion` des entfernten Rechenwegs 2.0 werden bewusst nicht gelesen.
 
 ## Bauen
 

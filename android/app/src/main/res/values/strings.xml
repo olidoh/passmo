@@ -28,4 +28,10 @@
     <string name="copied_for">Für %1$d Sekunden kopiert</string>
     <string name="info">Info</string>
     <string name="info_text">Version %1$s (%2$d)\nCopyright by Marc-Oliver Dohrenbusch</string>
+    <string name="rechenweg">Rechenweg</string>
+    <string name="rechenweg_v1">Version 1.0 (bisherige Passwörter)</string>
+    <string name="rechenweg_v3">Version 3.0 (sicher)</string>
+    <string name="rechenweg_aktiv_v1">Rechenweg: Version 1.0</string>
+    <string name="rechenweg_aktiv_v3">Rechenweg: Version 3.0 (sicher)</string>
+    <string name="berechne">Berechne …</string>
 </resources>
