@@ -1,6 +1,7 @@
 package de.modapp.pass.desktop;
 
 import de.modapp.pass.core.PasswordModifier;
+import de.modapp.pass.core.PasswordModifierV3;
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.Desktop;
@@ -43,6 +44,7 @@ import javax.swing.JPasswordField;
 import javax.swing.JRadioButtonMenuItem;
 import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
+import javax.swing.SwingWorker;
 import javax.swing.Timer;
 import javax.swing.UIManager;
 
@@ -52,6 +54,11 @@ public final class PassMoDesktop extends JFrame {
     /** Kommt aus version.properties, die build-windows.ps1 beim Bauen anlegt. */
     private static final String VERSION = readVersion();
     private static final String KEY_TIME_TO_RESET = "timeToReset";
+    /**
+     * Gewaehlter Rechenweg ("1" oder "3"). Bewusst ein neuer Schluessel: Der alte Schluessel
+     * "versionAlg" konnte "2" fuer den entfernten Rechenweg 2.0 enthalten und darf nicht auf 3.0 fuehren.
+     */
+    private static final String KEY_RECHENWEG = "rechenweg";
     private static final char ECHO = '•';
     private static final String BASE_FONT = "passmo.baseFont";
     private static final int BASE_GAP = 3;
@@ -68,6 +75,9 @@ public final class PassMoDesktop extends JFrame {
     private final JCheckBox showResult = new JCheckBox("anzeigen");
     private final JLabel signCount = new JLabel(" ");
     private final JLabel status = new JLabel(" ");
+    private final JLabel rechenwegLabel = new JLabel(" ");
+    private final JButton startButton = new JButton("Start");
+    private boolean calculating;
     private final Properties settings = new Properties();
     private final Path settingsFile = settingsDirectory().resolve("prop.properties");
     private Timer clipboardTimer;
@@ -82,6 +92,7 @@ public final class PassMoDesktop extends JFrame {
         setJMenuBar(buildMenu());
         content = buildContent();
         setContentPane(content);
+        updateRechenwegLabel();
         loadIcon();
         pack();
         baseSize = getSize();
@@ -153,7 +164,8 @@ public final class PassMoDesktop extends JFrame {
 
         panel.add(signCount, constraints(0, 6, 2));
         JPanel buttons = new JPanel();
-        buttons.add(button("Start", run));
+        startButton.addActionListener(run);
+        buttons.add(startButton);
         JButton copyButton = button("Kopieren (Alt+C)", e -> copy());
         copyButton.setToolTipText("Modifiziertes Passwort in die Zwischenablage kopieren");
         buttons.add(copyButton);
@@ -162,6 +174,7 @@ public final class PassMoDesktop extends JFrame {
         buttons.add(button("Alle anzeigen/verbergen", e -> toggleAll()));
         panel.add(buttons, constraints(0, 7, 2));
         panel.add(status, constraints(0, 8, 2));
+        panel.add(rechenwegLabel, constraints(0, 9, 2));
         return panel;
     }
 
@@ -206,6 +219,22 @@ public final class PassMoDesktop extends JFrame {
         }
         bar.add(time);
 
+        JMenu rechenweg = new JMenu("Rechenweg");
+        ButtonGroup rechenwegGroup = new ButtonGroup();
+        String[][] choices = {{"1", "Version 1.0 (bisherige Passwoerter)"}, {"3", "Version 3.0 (sicher)"}};
+        for (String[] choice : choices) {
+            JRadioButtonMenuItem item = new JRadioButtonMenuItem(choice[1], choice[0].equals(rechenwegSetting()));
+            item.addActionListener(e -> {
+                saveSetting(KEY_RECHENWEG, choice[0]);
+                result.setText("");
+                signCount.setText(" ");
+                updateRechenwegLabel();
+            });
+            rechenwegGroup.add(item);
+            rechenweg.add(item);
+        }
+        bar.add(rechenweg);
+
         JMenu help = new JMenu("Hilfe");
         JMenuItem info = new JMenuItem("Info");
         info.addActionListener(e -> JOptionPane.showMessageDialog(this,
@@ -219,16 +248,83 @@ public final class PassMoDesktop extends JFrame {
         return bar;
     }
 
+    private String rechenwegSetting() {
+        return "3".equals(settings.getProperty(KEY_RECHENWEG, "1")) ? "3" : "1";
+    }
+
+    private boolean isVersion3() {
+        return "3".equals(rechenwegSetting());
+    }
+
+    private void updateRechenwegLabel() {
+        rechenwegLabel.setText(isVersion3()
+                ? "Rechenweg: Version 3.0 (sicher, 16 Zeichen)"
+                : "Rechenweg: Version 1.0 (bisherige Passwoerter)");
+    }
+
     private void modify() {
-        String plain = new String(password.getPassword());
-        String modified = plain.isEmpty() ? null
-                : PasswordModifier.modify(plain, new String(modifier.getPassword()));
-        if (modified == null) {
-            JOptionPane.showMessageDialog(this, "Fehler: Kein Passwort, kein Modifizierer oder Sonderzeichen!");
+        modify(null);
+    }
+
+    /** Berechnet das Ergebnis; Version 3.0 rechnet im Hintergrund, danach laeuft {@code then}. */
+    private void modify(Runnable then) {
+        if (calculating) {
             return;
         }
-        signCount.setText("Anzahl der Zeichen: " + plain.length());
+        String plain = new String(password.getPassword());
+        String mod = new String(modifier.getPassword());
+        if (plain.isEmpty()) {
+            showModifyError();
+            return;
+        }
+        if (!isVersion3()) {
+            showResult(PasswordModifier.modify(plain, mod), plain.length(), then);
+            return;
+        }
+        calculating = true;
+        startButton.setEnabled(false);
+        status.setText("Berechne ...");
+        new SwingWorker<String, Void>() {
+            @Override
+            protected String doInBackground() {
+                return PasswordModifierV3.modify(plain, mod);
+            }
+
+            @Override
+            protected void done() {
+                calculating = false;
+                startButton.setEnabled(true);
+                status.setText(" ");
+                String modified;
+                try {
+                    modified = get();
+                } catch (Exception e) {
+                    modified = null;
+                }
+                // Wurde waehrenddessen geleert, etwas geaendert oder der Rechenweg gewechselt, Ergebnis verwerfen.
+                if (!isVersion3() || !plain.equals(new String(password.getPassword()))
+                        || !mod.equals(new String(modifier.getPassword()))) {
+                    return;
+                }
+                showResult(modified, modified == null ? 0 : modified.length(), then);
+            }
+        }.execute();
+    }
+
+    private void showResult(String modified, int count, Runnable then) {
+        if (modified == null) {
+            showModifyError();
+            return;
+        }
+        signCount.setText("Anzahl der Zeichen: " + count);
         result.setText(modified);
+        if (then != null) {
+            then.run();
+        }
+    }
+
+    private void showModifyError() {
+        JOptionPane.showMessageDialog(this, "Fehler: Kein Passwort, kein Modifizierer oder Sonderzeichen!");
     }
 
     private void copy() {
@@ -236,8 +332,13 @@ public final class PassMoDesktop extends JFrame {
             if (password.getPassword().length == 0) {
                 return;
             }
-            modify();
+            modify(this::copyResult);
+            return;
         }
+        copyResult();
+    }
+
+    private void copyResult() {
         String text = new String(result.getPassword());
         if (text.isEmpty()) {
             return;

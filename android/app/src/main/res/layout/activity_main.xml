@@ -15,7 +15,8 @@
         android:minHeight="?attr/actionBarSize"
         android:theme="@style/ThemeOverlay.PassMo.Toolbar"
         app:title="@string/app_name"
-        app:titleTextColor="@android:color/white" />
+        app:titleTextColor="@android:color/white"
+        app:subtitleTextColor="@android:color/white" />
 
     <ScrollView
         android:id="@+id/scroll"

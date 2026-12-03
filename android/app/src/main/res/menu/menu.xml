@@ -18,6 +18,14 @@
             </group>
         </menu>
     </item>
+    <item android:title="@string/rechenweg">
+        <menu>
+            <group android:checkableBehavior="single">
+                <item android:id="@+id/rechenweg_v1" android:title="@string/rechenweg_v1" />
+                <item android:id="@+id/rechenweg_v3" android:title="@string/rechenweg_v3" />
+            </group>
+        </menu>
+    </item>
     <item android:id="@+id/show_hide_all" android:title="@string/showHideAll" />
     <item android:id="@+id/info" android:title="@string/info" />
     <item android:id="@+id/exit" android:title="@string/exit" />

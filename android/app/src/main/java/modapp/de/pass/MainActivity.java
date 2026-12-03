@@ -34,6 +34,9 @@ import androidx.core.view.WindowInsetsCompat;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputLayout;
 import de.modapp.pass.core.PasswordModifier;
+import de.modapp.pass.core.PasswordModifierV3;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /**
  * Hauptansicht. Klassen- und Paketname bleiben wie in Version 4.1.1, weil Android daraus
@@ -43,6 +46,11 @@ public class MainActivity extends AppCompatActivity {
 
     private static final String PREF_CLEAR_FIELDS = "BOOL_SP_FELDER_LEERE_JA_NEIN";
     private static final String PREF_TIME_TO_RESET = "timeToReset";
+    /**
+     * Gewaehlter Rechenweg (1 oder 3). Bewusst ein neuer Schluessel: Der alte Schluessel
+     * "oldNewVersion" stand fuer den entfernten Rechenweg 2.0 und darf nicht auf 3.0 fuehren.
+     */
+    private static final String PREF_RECHENWEG = "rechenweg";
     private static final String[] OBSOLETE_PLAINTEXT_PREFS = {
             "textfieldPasswort", "textfieldModifizierer", "textfieldModifiziertesPass"
     };
@@ -50,6 +58,10 @@ public class MainActivity extends AppCompatActivity {
     private static final String CHANNEL_REMINDER = "reminder";
 
     private final Handler handler = new Handler(Looper.getMainLooper());
+    private final ExecutorService worker = Executors.newSingleThreadExecutor();
+    private boolean calculating;
+    private Button startButton;
+    private Toolbar toolbar;
     private final Runnable autoClear = this::clearFields;
     private final Runnable sessionClear = PasswordSession::clear;
     private final Runnable reminder = this::showReminder;
@@ -65,7 +77,7 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         setContentView(R.layout.activity_main);
-        Toolbar toolbar = findViewById(R.id.toolbar);
+        toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
         WindowCompat.getInsetsController(getWindow(), toolbar).setAppearanceLightStatusBars(false);
         applyWindowInsets(toolbar);
@@ -77,7 +89,9 @@ public class MainActivity extends AppCompatActivity {
         result = findViewById(R.id.result);
         signCount = findViewById(R.id.sign_count);
 
-        ((Button) findViewById(R.id.button_start)).setOnClickListener(v -> modify());
+        startButton = findViewById(R.id.button_start);
+        startButton.setOnClickListener(v -> modify());
+        updateRechenwegSubtitle();
         ((Button) findViewById(R.id.button_copy)).setOnClickListener(v -> copy());
         ((Button) findViewById(R.id.button_clear)).setOnClickListener(v -> clearFields());
         ((Button) findViewById(R.id.button_block)).setOnClickListener(v -> toggleBlocks());
@@ -124,14 +138,50 @@ public class MainActivity extends AppCompatActivity {
         return prefs.getBoolean(PREF_CLEAR_FIELDS, true);
     }
 
+    private boolean isVersion3() {
+        return prefs.getInt(PREF_RECHENWEG, 1) == 3;
+    }
+
+    private void updateRechenwegSubtitle() {
+        toolbar.setSubtitle(isVersion3() ? R.string.rechenweg_aktiv_v3 : R.string.rechenweg_aktiv_v1);
+    }
+
     private void modify() {
+        if (calculating) {
+            return;
+        }
         String plain = password.getText().toString();
-        String modified = PasswordModifier.modify(plain, modifier.getText().toString());
+        String mod = modifier.getText().toString();
+        if (!isVersion3()) {
+            showResult(PasswordModifier.modify(plain, mod), plain.length());
+            return;
+        }
+        // Version 3.0 rechnet bewusst langsam (PBKDF2) und laeuft deshalb im Hintergrund.
+        calculating = true;
+        startButton.setEnabled(false);
+        startButton.setText(R.string.berechne);
+        worker.execute(() -> {
+            String modified = PasswordModifierV3.modify(plain, mod);
+            handler.post(() -> {
+                calculating = false;
+                startButton.setEnabled(true);
+                startButton.setText(R.string.btnModifzieren);
+                // Wurde waehrenddessen geleert, etwas geaendert oder der Rechenweg gewechselt, Ergebnis verwerfen.
+                if (isFinishing() || !isVersion3() || !plain.equals(password.getText().toString())
+                        || !mod.equals(modifier.getText().toString())) {
+                    return;
+                }
+                showResult(modified, modified == null ? 0 : modified.length());
+            });
+        });
+    }
+
+    private void showResult(String modified, int count) {
         if (modified == null) {
             Toast.makeText(this, R.string.fehlerKeinModifiziererSonderzeichen, Toast.LENGTH_LONG).show();
             return;
         }
-        signCount.setText(String.valueOf(plain.length()));
+        signCount.setText(String.valueOf(count));
         result.setText(modified);
         PasswordSession.modifiedPassword = modified;
         handler.removeCallbacks(autoClear);
@@ -234,6 +284,7 @@ public class MainActivity extends AppCompatActivity {
             default: time = R.id.sec10; break;
         }
         menu.findItem(time).setChecked(true);
+        menu.findItem(isVersion3() ? R.id.rechenweg_v3 : R.id.rechenweg_v1).setChecked(true);
         return true;
     }
 
@@ -251,6 +302,13 @@ public class MainActivity extends AppCompatActivity {
             int millis = id == R.id.sec10 ? 10000 : id == R.id.sec15 ? 15000 : id == R.id.sec20 ? 20000 : 30000;
             prefs.edit().putInt(PREF_TIME_TO_RESET, millis).apply();
             item.setChecked(true);
+        } else if (id == R.id.rechenweg_v1 || id == R.id.rechenweg_v3) {
+            prefs.edit().putInt(PREF_RECHENWEG, id == R.id.rechenweg_v3 ? 3 : 1).apply();
+            item.setChecked(true);
+            result.setText("");
+            signCount.setText("");
+            PasswordSession.clear();
+            updateRechenwegSubtitle();
         } else if (id == R.id.show_hide_all) {
             toggleAll();
         } else if (id == R.id.info) {
@@ -293,5 +351,6 @@ public class MainActivity extends AppCompatActivity {
         handler.removeCallbacks(reminder);
         handler.removeCallbacks(autoClear);
         handler.removeCallbacks(sessionClear);
+        worker.shutdownNow();
     }
 }

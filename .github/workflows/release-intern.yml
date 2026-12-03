@@ -103,7 +103,7 @@ jobs:
         run: |
           mkdir -p build/test
           javac -encoding UTF-8 -d build/test \
-            core/src/main/java/de/modapp/pass/core/PasswordModifier.java \
+            core/src/main/java/de/modapp/pass/core/*.java \
             core/src/test/java/de/modapp/pass/core/CoreCompatibilityTest.java
           java -cp build/test:core/src/test/resources de.modapp.pass.core.CoreCompatibilityTest
 
