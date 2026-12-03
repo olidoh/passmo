@@ -13,7 +13,7 @@ Windows-ZIP als GitHub-Release ab.
 | Signaturschlüssel | `passmo-release.jks`, Alias `passmo_key-0`, CN=Marc-Oliver Dohrenbusch, gültig bis 2073, liegt in `HiDrive\Sync\Schluessel\passmo` |
 | Quellcode lokal | `HiDrive\Sync\Android\passmo` (Git-Klon von olidoh/passmo) |
 | Zertifikat SHA-256 | `AC:A8:9C:5F:31:64:59:DD:68:B3:30:85:7D:2B:00:04:30:EB:8E:F7:31:54:B6:35:DF:3E:7B:DD:30:65:9E:B6` |
-| Rechenweg | Nur „Version 1.0“; `PasswordModifier` nie ändern |
+| Rechenweg | „Version 1.0“ (`PasswordModifier`) und „Version 3.0“ (`PasswordModifierV3`); beide nie ändern |
 | Play App Signing | **nicht einschalten** – sonst passen Play-Version und Direkt-APK nicht mehr zusammen |
 
 Der Workflow bricht ab, wenn Rechenweg, Signatur oder Paketname abweichen oder der `versionCode`
