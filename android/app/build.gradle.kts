@@ -13,8 +13,8 @@ android {
         applicationId = "de.modapp.passmo"
         minSdk = 23
         targetSdk = 36
-        versionCode = 20
-        versionName = "5.1.0"
+        versionCode = 21
+        versionName = "5.1.1"
     }
 
     signingConfigs {
