@@ -311,6 +311,8 @@ public class MainActivity extends AppCompatActivity {
             updateRechenwegSubtitle();
         } else if (id == R.id.show_hide_all) {
             toggleAll();
+        } else if (id == R.id.anleitung) {
+            openManual();
         } else if (id == R.id.info) {
             showInfo();
         } else if (id == R.id.exit) {
@@ -320,6 +322,15 @@ public class MainActivity extends AppCompatActivity {
             return super.onOptionsItemSelected(item);
         }
         return true;
+    }
+
+    /** Anleitung auf der Projektseite im Browser öffnen. */
+    private void openManual() {
+        try {
+            startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
+                    android.net.Uri.parse("https://olidoh.github.io/passmo/")));
+        } catch (android.content.ActivityNotFoundException ignored) {
+        }
     }
 
     private void showInfo() {
