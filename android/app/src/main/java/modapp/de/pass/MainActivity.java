@@ -11,6 +11,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.graphics.Rect;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -19,8 +20,11 @@ import android.os.PersistableBundle;
 import android.text.method.PasswordTransformationMethod;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.view.View;
+import android.view.ViewParent;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
@@ -106,16 +110,70 @@ public class MainActivity extends AppCompatActivity {
         editor.apply();
     }
 
-    /** Ab Android 15 reicht die App bis unter die Systemleisten; hier wird der Abstand gesetzt. */
+    /**
+     * Ab Android 15 reicht die App bis unter die Systemleisten; hier wird der Abstand gesetzt.
+     * Die Tastatur verkleinert den Scrollbereich, damit sich verdeckte Felder hochscrollen lassen.
+     */
     private void applyWindowInsets(Toolbar toolbar) {
+        ScrollView scroll = findViewById(R.id.scroll);
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.root), (view, windowInsets) -> {
             Insets bars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars()
                     | WindowInsetsCompat.Type.displayCutout());
             Insets ime = windowInsets.getInsets(WindowInsetsCompat.Type.ime());
             toolbar.setPadding(bars.left, bars.top, bars.right, 0);
-            findViewById(R.id.scroll).setPadding(bars.left, 0, bars.right, Math.max(bars.bottom, ime.bottom));
+            view.setPadding(0, 0, 0, Math.max(bars.bottom, ime.bottom));
+            scroll.setPadding(bars.left, 0, bars.right, 0);
             return windowInsets;
         });
+        // Geht die Tastatur auf, wird der Scrollbereich kleiner: aktives Feld wieder ins Bild holen.
+        scroll.addOnLayoutChangeListener((v, left, top, right, bottom,
+                oldLeft, oldTop, oldRight, oldBottom) -> {
+            if (bottom - top != oldBottom - oldTop) {
+                scroll.post(() -> showFocusedField(scroll));
+            }
+        });
+        scroll.getViewTreeObserver().addOnGlobalFocusChangeListener(
+                (oldFocus, newFocus) -> scroll.post(() -> showFocusedField(scroll)));
+    }
+
+    /** Scrollt so, dass das ganze Eingabefeld samt Rahmen und Beschriftung sichtbar ist. */
+    private void showFocusedField(ScrollView scroll) {
+        View focus = getCurrentFocus();
+        if (focus == null || !isInside(focus, scroll)) {
+            return;
+        }
+        View target = focus;
+        for (ViewParent p = focus.getParent(); p instanceof View && p != scroll; p = p.getParent()) {
+            if (p instanceof TextInputLayout) {
+                target = (View) p;
+                break;
+            }
+        }
+        Rect rect = new Rect();
+        target.getDrawingRect(rect);
+        scroll.offsetDescendantRectToMyCoords(target, rect);
+        int margin = Math.round(16 * getResources().getDisplayMetrics().density);
+        int visible = scroll.getHeight() - scroll.getPaddingTop() - scroll.getPaddingBottom();
+        int y = scroll.getScrollY();
+        if (rect.bottom + margin > y + visible) {
+            y = rect.bottom + margin - visible;
+        }
+        if (rect.top - margin < y) {
+            y = rect.top - margin;
+        }
+        y = Math.max(0, y);
+        if (y != scroll.getScrollY()) {
+            scroll.smoothScrollTo(0, y);
+        }
+    }
+
+    private static boolean isInside(View view, View ancestor) {
+        for (ViewParent p = view.getParent(); p instanceof View; p = p.getParent()) {
+            if (p == ancestor) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override
